@@ -542,3 +542,16 @@ def test_missing_date_found_column_is_added():
     t = make_tracker([hdr, ["Varda", "Propulsion Intern", "El Segundo, CA", "Applied", "https://x.com/1"]],
                      [SEEN_HDR])
     assert t.ws.rows[0][-1] == "Date Found" and t.col["Date Found"] == 8 and t.col["Term"] == 5
+
+
+def test_off_target_rows():
+    hdr = ["Company", "Title", "Location", "Application Status", "Link", "Term", "Date Posted", "Date Applied",
+           "Date Found"]
+    rows = [hdr,
+            ["Astranis", "Thermal Intern (Winter 2027)", "SF", "Not yet Applied", "u1", "Winter 2027", "", "", "2026-12-04"],
+            ["Varda", "Structures (Spring 2027)", "LA", "Not yet Applied", "u2", "Spring 2027", "", "", "2026-12-04"],
+            ["Hermeus", "Intern - Spring/Fall 2027", "LA", "Not yet Applied", "u3", "Spring 2027, Fall 2027", "", "", "2026-12-04"],
+            ["Figure", "ME Intern [Winter 2027]", "SJ", "Applied", "u4", "Winter 2027", "", "2026-12-04", "2026-12-04"],  # yours now
+            ["Mine", "Something", "LA", "Not yet Applied", "u5", "Winter 2027", "", "", ""]]                           # your row
+    t = make_tracker(rows, [SEEN_HDR])
+    assert t.off_target_rows("Not yet Applied", {"Spring 2027", "Fall 2027"}) == [2]

@@ -136,16 +136,39 @@ class Tracker:
         if updates:
             self.seen_ws.batch_update(updates, value_input_option="RAW")
 
-    def reset(self, status: str) -> int:
-        """Start over: delete the bot's untouched rows and forget every posting seen so far.
-        Rows you edited (status changed or Date Applied filled in) and your own rows stay."""
-        nums = untouched_bot_rows(self.rows, self.col, status)
+    def _delete_rows(self, nums: List[int]) -> None:
         if nums:
             sid = self.ws.id
             reqs = [{"deleteDimension": {"range": {"sheetId": sid, "dimension": "ROWS",
                                                    "startIndex": n - 1, "endIndex": n}}}
                     for n in sorted(nums, reverse=True)]
             self.book.batch_update({"requests": reqs})
+
+    def off_target_rows(self, status: str, targets: Set[str]) -> List[int]:
+        """Untouched bot rows whose Term is none of the terms you're looking for now
+        (e.g. "Winter 2027" rows after you drop winter)."""
+        if "Term" not in self.col:
+            return []
+        out = []
+        for n in untouched_bot_rows(self.rows, self.col, status):
+            row = self.rows[n - 2]
+            term = row[self.col["Term"]].strip() if len(row) > self.col["Term"] else ""
+            if term and not {t.strip() for t in term.split(",")} & targets:
+                out.append(n)
+        return out
+
+    def prune_off_target(self, status: str, targets: Set[str]) -> int:
+        nums = self.off_target_rows(status, targets)
+        self._delete_rows(nums)
+        if nums:
+            self._load()
+        return len(nums)
+
+    def reset(self, status: str) -> int:
+        """Start over: delete the bot's untouched rows and forget every posting seen so far.
+        Rows you edited (status changed or Date Applied filled in) and your own rows stay."""
+        nums = untouched_bot_rows(self.rows, self.col, status)
+        self._delete_rows(nums)
         self.seen_ws.clear()
         self.seen_ws.update(range_name="A1", values=[SEEN_HEADER])
         self._load()
