@@ -1,6 +1,6 @@
 # Internship Bot
 
-Every 4 hours this bot checks the career sites of the companies in
+Once a day (about 7am Pacific) this bot checks the career sites of the companies in
 [`companies.yaml`](companies.yaml) for US engineering internships and co-ops. When it
 finds a posting you haven't seen, it:
 
@@ -78,7 +78,7 @@ GitHub → **Actions** tab → **Internship scan** → **Run workflow**.
 - Tick **Dry run** to only list what it finds (nothing is changed and no email is sent).
 - Leave it unticked for the real first run: the sheet fills in and the catch-up email arrives.
 
-After that it runs on its own every 4 hours.
+After that it runs on its own once a day, around 7am Pacific.
 
 ## Everyday use
 

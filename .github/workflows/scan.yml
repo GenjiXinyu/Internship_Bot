@@ -2,8 +2,9 @@ name: Internship scan
 
 on:
   schedule:
-    # Every 4 hours (GitHub runs schedules in UTC and may start a few minutes late)
-    - cron: "0 */4 * * *"
+    # Once a day at 15:17 UTC = 7:17am Pacific (8:17am during daylight saving).
+    # GitHub runs schedules in UTC and may start a few minutes late.
+    - cron: "17 15 * * *"
   workflow_dispatch:
     inputs:
       check:
