@@ -145,7 +145,7 @@ def check_sheet(cfg) -> int:
     """Open the tracker and describe it, without writing anything."""
     import gspread
     from google.oauth2.service_account import Credentials
-    from .sheet import REQUIRED, SCOPES
+    from .sheet import AUTO_ADD, REQUIRED, SCOPES
     sid = os.environ.get("SHEET_ID", "")
     try:
         creds = Credentials.from_service_account_info(
@@ -169,6 +169,10 @@ def check_sheet(cfg) -> int:
     header = rows[0] if rows else []
     print(f"Tab '{tab}': header {header}; {max(len(rows) - 1, 0)} data rows")
     missing = [h for h in REQUIRED if h not in header]
+    auto = [h for h in missing if h in AUTO_ADD]
+    missing = [h for h in missing if h not in AUTO_ADD]
+    if auto:
+        print(f"The first run will add these columns at the end of the header: {auto}")
     print("PROBLEM: missing columns " + str(missing) if missing else "All required columns present.")
     print("Term column: " + ("yes" if "Term" in header else "no (optional)"))
     try:

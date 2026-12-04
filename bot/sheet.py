@@ -15,6 +15,7 @@ from .models import Job, job_key
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 REQUIRED = ["Company", "Title", "Location", "Application Status", "Link",
             "Date Posted", "Date Found", "Date Applied"]
+AUTO_ADD = {"Date Found"}  # bot-only columns it may add to your header itself
 SEEN_HEADER = ["Key", "Company", "Title", "Link", "First Seen", "Last Seen"]
 
 
@@ -69,6 +70,14 @@ class Tracker:
         rows = self.ws.get_all_values()
         header = rows[0] if rows else []
         missing = [h for h in REQUIRED if h not in header]
+        if missing and set(missing) <= AUTO_ADD:
+            # Columns only the bot fills in: add them after the last header instead of failing
+            start = len(header)
+            need = start + len(missing)
+            if getattr(self.ws, "col_count", need) < need:
+                self.ws.add_cols(need - self.ws.col_count)
+            self.ws.update(range_name=f"{col_letter(start)}1", values=[missing])
+            return self._load()
         if missing:
             raise RuntimeError(f"Tracker is missing columns: {missing}. Header row is: {header}")
         self.col = {h: header.index(h) for h in REQUIRED}

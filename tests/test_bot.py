@@ -183,6 +183,18 @@ class FakeWS:
 
     def update(self, range_name=None, values=None, value_input_option=None):
         self.updates.append(("update", range_name, values))
+        import re as _re
+        m = _re.fullmatch(r"([A-Z]+)(\d+)", range_name or "")
+        if m and values:  # apply it, so a re-read sees the change
+            col = 0
+            for ch in m.group(1):
+                col = col * 26 + ord(ch) - 64
+            for r, vals in enumerate(values, start=int(m.group(2)) - 1):
+                while len(self.rows) <= r:
+                    self.rows.append([])
+                row = self.rows[r]
+                row.extend([""] * (col - 1 + len(vals) - len(row)))
+                row[col - 1:col - 1 + len(vals)] = vals
 
     def append_rows(self, rows, value_input_option=None):
         self.updates.append(("append", rows))
@@ -523,3 +535,10 @@ def test_dedupe_borrows_simplify_term():
     for order in ([backup, direct], [direct, backup]):
         out = dedupe([Job(**vars(j)) for j in order])
         assert len(out) == 1 and out[0].source == "greenhouse:vast" and out[0].terms == ["Fall 2027"]
+
+
+def test_missing_date_found_column_is_added():
+    hdr = ["Company", "Title", "Location", "Application Status", "Link", "Term", "Date Posted", "Date Applied"]
+    t = make_tracker([hdr, ["Varda", "Propulsion Intern", "El Segundo, CA", "Applied", "https://x.com/1"]],
+                     [SEEN_HDR])
+    assert t.ws.rows[0][-1] == "Date Found" and t.col["Date Found"] == 8 and t.col["Term"] == 5
