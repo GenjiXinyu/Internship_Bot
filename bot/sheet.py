@@ -9,6 +9,7 @@ import gspread
 from google.oauth2.service_account import Credentials
 
 from .filters import clean_location
+from .filters import matched_terms
 from .models import Job, job_key
 
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
@@ -71,6 +72,8 @@ class Tracker:
         if missing:
             raise RuntimeError(f"Tracker is missing columns: {missing}. Header row is: {header}")
         self.col = {h: header.index(h) for h in REQUIRED}
+        if "Term" in header:  # optional; filled with e.g. "Spring 2027" when present
+            self.col["Term"] = header.index("Term")
         self.rows = rows[1:]
         # key -> sheet row number (1-based, header is row 1)
         self.row_by_key: Dict[str, int] = {}
@@ -171,6 +174,8 @@ class Tracker:
             row[self.col["Link"]] = job.url
             row[self.col["Date Posted"]] = job.posted or ""
             row[self.col["Date Found"]] = found_date
+            if "Term" in self.col:
+                row[self.col["Term"]] = ", ".join(matched_terms(job.title, job.terms))
             out.append(row)
         # Write right below the last row that has any data in the Company..Link columns
         start = len(self.rows) + 2

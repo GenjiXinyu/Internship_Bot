@@ -10,6 +10,7 @@ Each run:
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import os
 import sys
@@ -20,8 +21,8 @@ from typing import Dict, List, Tuple
 
 import yaml
 
-from . import sources
-from .filters import pick_location, same_role_key, wanted, is_california
+from . import filters, sources
+from .filters import is_california, names_season, pick_location, same_role_key, wanted
 from .models import Job
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -103,10 +104,15 @@ def dedupe(jobs: List[Job]) -> List[Job]:
             best[j.key] = j
             continue
         if cur.source == "simplify" and j.source != "simplify":
-            j.posted = j.posted or cur.posted   # keep the date, but not the backup list's title/terms
+            j.posted = j.posted or cur.posted   # keep the date, but not the backup list's title
+            if not names_season(j.title) and not j.terms:
+                j.terms = cur.terms             # its term, when the company's own title names none
             best[j.key] = j
-        elif not cur.posted and j.posted:
-            cur.posted = j.posted
+        else:
+            if not cur.posted and j.posted:
+                cur.posted = j.posted
+            if j.source == "simplify" and not names_season(cur.title) and not cur.terms:
+                cur.terms = j.terms
     return list(best.values())
 
 
@@ -135,6 +141,44 @@ def group_roles(jobs: List[Job]) -> List[Role]:
     return [Role(m) for m in groups.values()]
 
 
+def check_sheet(cfg) -> int:
+    """Open the tracker and describe it, without writing anything."""
+    import gspread
+    from google.oauth2.service_account import Credentials
+    from .sheet import REQUIRED, SCOPES
+    sid = os.environ.get("SHEET_ID", "")
+    try:
+        creds = Credentials.from_service_account_info(
+            json.loads(os.environ["GOOGLE_SERVICE_ACCOUNT_JSON"]), scopes=SCOPES)
+        book = gspread.authorize(creds).open_by_key(sid)
+    except gspread.SpreadsheetNotFound:
+        print("Can't open the sheet: either SHEET_ID is wrong or the sheet isn't shared with the bot's account.")
+        return 1
+    except Exception as e:
+        print(f"Can't open the sheet: {type(e).__name__}: {e}")
+        return 1
+    print(f"Opened spreadsheet: '{book.title}'")
+    print(f"Tabs: {[w.title for w in book.worksheets()]}")
+    tab = cfg["sheet"]["tab"]
+    try:
+        ws = book.worksheet(tab)
+    except gspread.WorksheetNotFound:
+        print(f"PROBLEM: no tab named '{tab}' (config.yaml sheet.tab)")
+        return 1
+    rows = ws.get_all_values()
+    header = rows[0] if rows else []
+    print(f"Tab '{tab}': header {header}; {max(len(rows) - 1, 0)} data rows")
+    missing = [h for h in REQUIRED if h not in header]
+    print("PROBLEM: missing columns " + str(missing) if missing else "All required columns present.")
+    print("Term column: " + ("yes" if "Term" in header else "no (optional)"))
+    try:
+        seen = book.worksheet(cfg["sheet"]["seen_tab"]).get_all_values()
+        print(f"Seen Postings tab: {max(len(seen) - 1, 0)} entries")
+    except gspread.WorksheetNotFound:
+        print("Seen Postings tab: not there yet (the first run creates it)")
+    return 1 if missing else 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true",
@@ -143,6 +187,8 @@ def main(argv=None) -> int:
                     help="Update the sheet but don't send the email (for re-seeding the tracker)")
     ap.add_argument("--show", default="",
                     help="With --dry-run: also print every raw posting for companies whose name contains this text")
+    ap.add_argument("--check", action="store_true",
+                    help="Only check that the bot can open the tracker sheet and print what it sees; change nothing")
     ap.add_argument("--reset", action="store_true",
                     help="Before scanning, delete the bot's untouched rows and its memory of seen postings, "
                          "so this run is a fresh first run")
@@ -152,6 +198,9 @@ def main(argv=None) -> int:
     companies = load_yaml("companies.yaml")["companies"]
     sources.TZ = sources.ZoneInfo(cfg.get("timezone", "America/Los_Angeles"))
     found_date = sources.today().isoformat()
+    filters.configure(cfg.get("target_terms") or ["Summer 2027"], bool(cfg.get("include_undated", True)))
+    if args.check:
+        return check_sheet(cfg)
 
     all_jobs, report, problems = fetch_all(companies, cfg["simplify_url"])
     # Merge copies first so the company's own title (e.g. "... Spring 2027") decides, not a backup copy
@@ -159,7 +208,7 @@ def main(argv=None) -> int:
     roles = group_roles(jobs)
     print("Sources:")
     print("\n".join(report))
-    print(f"\n{len(jobs)} US summer engineering internship postings open across {len(companies)} companies, "
+    print(f"\n{len(jobs)} US {'/'.join(cfg.get('target_terms') or ['summer'])} engineering internship postings open across {len(companies)} companies, "
           f"{len(roles)} after merging the same role offered in several locations.")
 
     if args.dry_run and args.show:

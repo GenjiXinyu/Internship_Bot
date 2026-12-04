@@ -269,7 +269,7 @@ def test_tracker_grows_tab_when_full():
 
 # ------------------------------------------------------------------ summer + locations
 import datetime as _dt
-from bot.filters import is_summer, pick_location
+from bot.filters import in_season, pick_location
 from bot.main import group_roles
 
 NOV_2026 = _dt.date(2026, 11, 8)
@@ -288,7 +288,7 @@ NOV_2026 = _dt.date(2026, 11, 8)
     ("Software Engineer Intern", ["Summer 2027"], True),
 ])
 def test_summer_only(title, terms, expected):
-    assert is_summer(title, terms, today=NOV_2026) == expected
+    assert in_season(title, terms) == expected
 
 
 @pytest.mark.parametrize("loc,expected", [
@@ -380,13 +380,13 @@ def test_country_in_title_dropped():
 
 def test_start_month_counts_as_season():
     import datetime
-    from bot.filters import is_summer
+    from bot.filters import in_season
     today = datetime.date(2026, 11, 8)
-    assert not is_summer("Structures / Mechanical Test Co-op - January 2027 Co-op", today=today)
-    assert not is_summer("Electrical Engineering Co-op - January 2027", today=today)
-    assert is_summer("June 2027 Co-op - Software Engineer Intern", today=today)
-    assert is_summer("Software Intern", today=today)
-    assert is_summer("May the best intern win", today=today)
+    assert not in_season("Structures / Mechanical Test Co-op - January 2027 Co-op")
+    assert not in_season("Electrical Engineering Co-op - January 2027")
+    assert in_season("June 2027 Co-op - Software Engineer Intern")
+    assert in_season("Software Intern")
+    assert in_season("May the best intern win")
 
 
 def test_mech_aero_filter():
@@ -492,3 +492,34 @@ def test_physics_engine_is_not_an_engine():
     from bot.filters import is_mech_aero
     assert not is_mech_aero("Physics Engine Development Engineer Intern - Optimus")
     assert is_mech_aero("Engines Engineering MBSE Intern - Summer 2027")
+
+
+def test_spring_fall_targets():
+    from bot import filters
+    try:
+        filters.configure(["Spring 2027", "Winter 2027", "Fall 2027"], include_undated=False)
+        f = filters.in_season
+        assert f("Spring 2027 Engineering Internship/Co-op")
+        assert f("Mechanical Engineering Intern - Summer/Fall 2027")
+        assert f("Avionics Internship (Spring or Summer 2027)")
+        assert f("Structures / Mechanical Test Co-op - January 2027 Co-op")
+        assert f("Commercial Operations Intern [Winter 2027]")
+        assert f("Software Engineer Intern", ["Fall 2027"])           # term from SimplifyJobs
+        assert not f("Propulsion Design Intern Summer 2027")
+        assert not f("Internship - Electrical Engineering - Fall 2026")  # past term
+        assert not f("Propulsion Engineering Intern")                 # names no season
+        assert filters.matched_terms("Mechanical Intern - Spring/Summer/Fall 2027") == ["Spring 2027", "Fall 2027"]
+        assert filters.matched_terms("Intern (Fall 2026 and Spring 2027)") == ["Spring 2027"]
+    finally:
+        filters.configure(["Summer 2027"], include_undated=True)
+
+
+def test_dedupe_borrows_simplify_term():
+    from bot.main import dedupe
+    direct = Job("Vast", "Mechanical Engineering Intern", "https://job-boards.greenhouse.io/vast/jobs/4711400006",
+                 source="greenhouse:vast")
+    backup = Job("Vast", "Mechanical Engineering Intern", "https://job-boards.greenhouse.io/vast/jobs/4711400006",
+                 source="simplify", terms=["Fall 2027"])
+    for order in ([backup, direct], [direct, backup]):
+        out = dedupe([Job(**vars(j)) for j in order])
+        assert len(out) == 1 and out[0].source == "greenhouse:vast" and out[0].terms == ["Fall 2027"]

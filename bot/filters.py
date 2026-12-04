@@ -164,7 +164,7 @@ def wanted(title: str, location: str, terms=(), dept: str = "") -> bool:
         return False
     if is_grad_only(title):
         return False
-    if not (is_internship(title) and is_us(location) and is_summer(title, terms)):
+    if not (is_internship(title) and is_us(location) and in_season(title, terms)):
         return False
     if is_generic_title(title) and dept:
         # "Summer 2027 Internship" says nothing; the team ("Engineering and Systems") does.
@@ -183,24 +183,62 @@ MONTH_SEASON = {
 MONTH_RE = re.compile(r"\b(" + "|".join(MONTH_SEASON) + r")\s+20\d\d\b", re.I)
 
 
-def is_summer(title: str, terms=(), today=None) -> bool:
-    """Keep summer internships and ones that don't name a season.
+# Which terms to keep. Set from config.yaml by configure(); the defaults are the
+# original summer setup (and what the tests use).
+TARGETS = {("summer", 2027)}
+INCLUDE_UNDATED = True
+_SEASON_NAMES = {"autumn": "fall"}
 
-    Drop a posting only when it names seasons and none of them is summer
-    ("Spring 2027", "Fall 2026"), or when it's for a summer that has already passed.
-    """
-    import datetime as _dt
-    today = today or _dt.date.today()
+
+def configure(target_terms, include_undated: bool) -> None:
+    """target_terms like ["Spring 2027", "Fall 2027"]."""
+    global TARGETS, INCLUDE_UNDATED
+    out = set()
+    for t in target_terms:
+        m = re.match(r"\s*(summer|spring|fall|autumn|winter)\s+(20\d\d)\s*$", t, re.I)
+        if not m:
+            raise ValueError(f"Bad target term {t!r}; use e.g. 'Spring 2027'")
+        season = m.group(1).lower()
+        out.add((_SEASON_NAMES.get(season, season), int(m.group(2))))
+    TARGETS, INCLUDE_UNDATED = out, include_undated
+
+
+def season_mentions(title: str, terms=()) -> list:
+    """[(season, year or None)] named in the title / SimplifyJobs terms.
+    "Spring/Summer 2027" -> [("spring", 2027), ("summer", 2027)]; "January 2027" counts as winter."""
     text = " ".join([title or ""] + list(terms or []))
-    seasons = {m.lower() for m in SEASON_RE.findall(text)}
-    seasons |= {MONTH_SEASON[m.lower()] for m in MONTH_RE.findall(text)}
-    if seasons and "summer" not in seasons:
-        return False
-    if "summer" in seasons:
-        years = [int(y) for y in re.findall(r"20\d\d", text)]
-        if years and max(years) < today.year or (years and max(years) == today.year and today.month > 8):
-            return False
-    return True
+    years = [(m.start(), int(m.group())) for m in re.finditer(r"20\d\d", text)]
+    found = [(m.start(), m.group(1).lower()) for m in SEASON_RE.finditer(text)]
+    found += [(m.start(), MONTH_SEASON[m.group(1).lower()]) for m in MONTH_RE.finditer(text)]
+    out = []
+    for pos, season in sorted(found):
+        after = [y for p, y in years if p > pos]
+        before = [y for p, y in years if p < pos]
+        year = after[0] if after else (before[-1] if before else None)
+        out.append((_SEASON_NAMES.get(season, season), year))
+    return out
+
+
+def names_season(title: str) -> bool:
+    return bool(season_mentions(title))
+
+
+def matched_terms(title: str, terms=()) -> list:
+    """The target terms this posting is for, e.g. ["Spring 2027", "Fall 2027"]."""
+    hits = set()
+    for season, year in season_mentions(title, terms):
+        for ts, ty in TARGETS:
+            if season == ts and (year is None or year == ty):
+                hits.add((ty, ["winter", "spring", "summer", "fall"].index(ts), ts))
+    return [f"{s.title()} {y}" for y, _, s in sorted(hits)]
+
+
+def in_season(title: str, terms=()) -> bool:
+    """Keep postings for a target term. A posting that names no season at all is kept
+    only when include_undated is on."""
+    if not season_mentions(title, terms):
+        return INCLUDE_UNDATED
+    return bool(matched_terms(title, terms))
 
 
 # ---------------------------------------------------------------- location

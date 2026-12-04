@@ -12,6 +12,13 @@ sheet:
 
 timezone: America/Los_Angeles
 
+# Which internship terms to look for. A posting counts when its title (or the
+# SimplifyJobs listing) names one of these. "Winter 2027" is included because
+# January-start co-ops are often labeled winter rather than spring.
+target_terms: [Spring 2027, Winter 2027, Fall 2027]
+# Keep postings that don't name any season? Most of those turn out to be summer roles.
+include_undated: false
+
 # A role you've already been sent counts as reposted (and gets a new "(reposted)" row)
 # when it had been gone from the job board for at least this many days and comes back
 # with a new posting ID.

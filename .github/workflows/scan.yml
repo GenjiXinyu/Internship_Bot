@@ -6,6 +6,10 @@ on:
     - cron: "0 */4 * * *"
   workflow_dispatch:
     inputs:
+      check:
+        description: "Only check that the bot can open the tracker sheet (changes nothing)"
+        type: boolean
+        default: false
       dry_run:
         description: "Dry run: only list what was found (no sheet changes, no email)"
         type: boolean
@@ -39,12 +43,19 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
 
+      - name: Check the tracker sheet
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.check }}
+        env:
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: python -m bot.main --check
+
       - name: Dry run
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && !inputs.check }}
         run: python -m bot.main --dry-run --show "${{ inputs.show }}"
 
       - name: Scan, update sheet, email
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.dry_run || inputs.check)) }}
         env:
           SHEET_ID: ${{ secrets.SHEET_ID }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
