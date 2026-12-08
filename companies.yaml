@@ -82,7 +82,7 @@ companies:
     simplify: [Vast]
   - name: Varda Space
     sources: [{greenhouse: vardaspace}]
-    simplify: [Varda Space]
+    simplify: [Varda Space, Varda Space Industries]
   - name: Apex
     sources: [{ashby: apex-technology-inc}]
     simplify: [Apex]
@@ -318,7 +318,7 @@ companies:
     sources: [{greenhouse: trueanomalyinc}]
     simplify: [True Anomaly]
   - name: Outpost Space
-    sources: []  # ashby "outpost" is a different company
+    sources: [{greenhouse: outpostspace}]  # (ashby "outpost" is a different company)
     simplify: [Outpost Space, Outpost Technologies]
   - name: Katalyst Space
     sources: [{greenhouse: katalyst}]
@@ -362,7 +362,7 @@ companies:
     sources: []
     simplify: [Radian Aerospace]
   - name: Castelion
-    sources: []
+    sources: [{page: "https://careers-page.com/castelion-corporation", optional: true}]
     simplify: [Castelion]
   - name: Lunar Outpost
     sources: []
@@ -425,3 +425,11 @@ companies:
   - name: Gecko Robotics
     sources: [{ashby: gecko-robotics}]
     simplify: [Gecko Robotics]
+
+  # ---------- Added Dec 2026 ----------
+  - name: Stratolaunch
+    sources: [{greenhouse: stratolaunch}]
+    simplify: [Stratolaunch]
+  - name: Spike Aerospace
+    sources: []  # no job board found; relies on SimplifyJobs
+    simplify: [Spike Aerospace]
