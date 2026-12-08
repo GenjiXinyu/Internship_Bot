@@ -355,9 +355,7 @@ companies:
   - name: X-Bow Systems
     sources: []
     simplify: [X-Bow Systems, X-Bow]
-  - name: Firehawk Aerospace
-    sources: []
-    simplify: [Firehawk Aerospace, Firehawk]
+  # Firehawk Aerospace removed Dec 2026: its internships require U.S. citizenship.
   - name: Radian Aerospace
     sources: []
     simplify: [Radian Aerospace]
