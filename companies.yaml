@@ -318,7 +318,7 @@ companies:
     sources: [{greenhouse: trueanomalyinc}]
     simplify: [True Anomaly]
   - name: Outpost Space
-    sources: [{greenhouse: outpostspace}]  # (ashby "outpost" is a different company)
+    sources: []  # ashby "outpost" is a different company; greenhouse "outpostspace" is closed
     simplify: [Outpost Space, Outpost Technologies]
   - name: Katalyst Space
     sources: [{greenhouse: katalyst}]
@@ -362,7 +362,7 @@ companies:
     sources: []
     simplify: [Radian Aerospace]
   - name: Castelion
-    sources: [{page: "https://careers-page.com/castelion-corporation", optional: true}]
+    sources: []  # careers-page.com list is built in the browser; relies on SimplifyJobs
     simplify: [Castelion]
   - name: Lunar Outpost
     sources: []
