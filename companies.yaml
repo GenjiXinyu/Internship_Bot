@@ -216,52 +216,6 @@ companies:
     sources: [{workday: {tenant: avav, wd: wd1, site: avav}}]
     simplify: [AeroVironment]
 
-  # ---------- Engines, systems and suppliers ----------
-  - name: GE Aerospace
-    sources: [{workday: {tenant: geaerospace, wd: wd5, site: ge_externalsite}}]
-    simplify: [GE Aerospace]
-  - name: Honeywell Aerospace
-    sources: []
-    simplify: [Honeywell, Honeywell Aerospace]
-  - name: Howmet Aerospace
-    sources: []
-    simplify: [Howmet Aerospace]
-  - name: Parker Aerospace
-    sources: []
-    simplify: [Parker Hannifin, Parker Aerospace, Parker]
-  - name: TransDigm
-    sources: []
-    simplify: [TransDigm, TransDigm Group]
-  - name: Woodward
-    sources: [{workday: {tenant: woodward, wd: wd5, site: woodward}}]
-    simplify: [Woodward, Woodward Governor]
-
-  # ---------- Foreign headquarters (US sites only) ----------
-  - name: Airbus
-    sources: [{workday: {tenant: ag, wd: wd3, site: Airbus}}]
-    simplify: [Airbus]
-  - name: Safran
-    sources: []
-    simplify: [Safran]
-  - name: Rolls-Royce
-    sources: [{workday: {tenant: rollsroyce, wd: wd3, site: Intern_Graduate}}]
-    simplify: [Rolls-Royce]
-  - name: Bombardier
-    sources: []
-    simplify: [Bombardier]
-  - name: Embraer
-    sources: []
-    simplify: [Embraer]
-  - name: MTU Aero Engines
-    sources: []
-    simplify: [MTU Aero Engines]
-  - name: Dassault Falcon Jet
-    sources: []
-    simplify: [Dassault Falcon Jet, Dassault Aviation]
-  - name: Thales
-    sources: [{workday: {tenant: thales, wd: wd3, site: Careers}}]
-    simplify: [Thales]
-
   # ========== Added Nov 2026 ==========
   # ---------- eVTOL and advanced aviation ----------
   - name: Beta Technologies
@@ -389,41 +343,6 @@ companies:
     sources: []
     simplify: [NASA Jet Propulsion Laboratory, Jet Propulsion Laboratory, NASA JPL]
 
-  # ---------- Advanced manufacturing ----------
-  - name: Hadrian
-    sources: [{ashby: hadrian-automation}]
-    simplify: [Hadrian]
-  - name: Machina Labs
-    sources: [{ashby: machina-labs}]
-    simplify: [Machina Labs]
-  - name: Freeform
-    sources: [{greenhouse: freeformfuturecorp}]
-    simplify: [Freeform]
-
-  # ---------- Robotics and drones ----------
-  - name: Boston Dynamics
-    sources: [{workday: {tenant: bostondynamics, wd: wd1, site: Boston_Dynamics}}]
-    simplify: [Boston Dynamics]
-  - name: Figure AI
-    sources: [{greenhouse: figureai}]
-    simplify: [Figure, Figure AI]
-  - name: Agility Robotics
-    sources: [{greenhouse: agilityrobotics}]
-    simplify: [Agility Robotics]
-  - name: Apptronik
-    sources: [{greenhouse: apptronik}]
-    simplify: [Apptronik]
-  - name: Tesla
-    sources: []
-    simplify: [Tesla]
-    title_only: "optimus|robot|humanoid"
-  - name: Skydio
-    sources: [{ashby: skydio}]
-    simplify: [Skydio]
-  - name: Gecko Robotics
-    sources: [{ashby: gecko-robotics}]
-    simplify: [Gecko Robotics]
-
   # ---------- Added Dec 2026 ----------
   - name: Stratolaunch
     sources: [{greenhouse: stratolaunch}]
@@ -431,3 +350,6 @@ companies:
   - name: Spike Aerospace
     sources: []  # no job board found; relies on SimplifyJobs
     simplify: [Spike Aerospace]
+  - name: Specter Aerospace
+    sources: []
+    simplify: [Specter Aerospace]
