@@ -254,9 +254,10 @@ def main(argv=None) -> int:
         removed = tracker.reset(cfg["sheet"].get("new_status", "Not yet Applied"))
         print(f"Reset: removed {removed} untouched bot rows and cleared the seen list.")
     status = cfg["sheet"].get("new_status", "Not yet Applied")
-    pruned = tracker.prune_off_target(status, {f"{se.title()} {y}" for se, y in filters.TARGETS})
+    pruned = tracker.prune_off_target(status, {f"{se.title()} {y}" for se, y in filters.TARGETS},
+                                      {c["name"] for c in companies})
     if pruned:
-        print(f"Removed {pruned} untouched rows whose term you're no longer looking for.")
+        print(f"Removed {pruned} untouched rows for terms or companies you're no longer looking for.")
     catch_up = tracker.first_run
     filled = tracker.fill_posted_dates(jobs)
     # A role is new only if none of its postings (any location) has been seen or logged by you

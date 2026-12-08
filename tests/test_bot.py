@@ -555,3 +555,15 @@ def test_off_target_rows():
             ["Mine", "Something", "LA", "Not yet Applied", "u5", "Winter 2027", "", "", ""]]                           # your row
     t = make_tracker(rows, [SEEN_HDR])
     assert t.off_target_rows("Not yet Applied", {"Spring 2027", "Fall 2027"}) == [2]
+
+
+def test_rows_for_removed_companies_are_off_target():
+    hdr = ["Company", "Title", "Location", "Application Status", "Link", "Term", "Date Posted", "Date Applied",
+           "Date Found"]
+    rows = [hdr,
+            ["GE Aerospace", "Engines Intern - Fall 2027", "OH", "Not yet Applied", "u1", "Fall 2027", "", "", "2026-12-04"],
+            ["Varda Space", "Structures (Spring 2027)", "LA", "Not yet Applied", "u2", "Spring 2027", "", "", "2026-12-04"],
+            ["Tesla", "Optimus Intern - Fall 2027", "CA", "Applied", "u3", "Fall 2027", "", "2026-12-05", "2026-12-04"],  # yours now
+            ["Tesla", "My own row", "CA", "Not yet Applied", "u4", "Fall 2027", "", "", ""]]                          # your row
+    t = make_tracker(rows, [SEEN_HDR])
+    assert t.off_target_rows("Not yet Applied", {"Spring 2027", "Fall 2027"}, {"Varda Space"}) == [2]

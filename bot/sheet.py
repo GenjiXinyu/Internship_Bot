@@ -144,21 +144,26 @@ class Tracker:
                     for n in sorted(nums, reverse=True)]
             self.book.batch_update({"requests": reqs})
 
-    def off_target_rows(self, status: str, targets: Set[str]) -> List[int]:
-        """Untouched bot rows whose Term is none of the terms you're looking for now
-        (e.g. "Winter 2027" rows after you drop winter)."""
-        if "Term" not in self.col:
-            return []
+    def off_target_rows(self, status: str, targets: Set[str], companies: Optional[Set[str]] = None) -> List[int]:
+        """Untouched bot rows you're no longer looking for: their Term is none of the target
+        terms (e.g. "Winter 2027" after you drop winter), or their company was taken off
+        companies.yaml."""
         out = []
         for n in untouched_bot_rows(self.rows, self.col, status):
             row = self.rows[n - 2]
-            term = row[self.col["Term"]].strip() if len(row) > self.col["Term"] else ""
-            if term and not {t.strip() for t in term.split(",")} & targets:
-                out.append(n)
+            if "Term" in self.col:
+                term = row[self.col["Term"]].strip() if len(row) > self.col["Term"] else ""
+                if term and not {t.strip() for t in term.split(",")} & targets:
+                    out.append(n)
+                    continue
+            if companies is not None:
+                company = row[self.col["Company"]].strip() if len(row) > self.col["Company"] else ""
+                if company and company not in companies:
+                    out.append(n)
         return out
 
-    def prune_off_target(self, status: str, targets: Set[str]) -> int:
-        nums = self.off_target_rows(status, targets)
+    def prune_off_target(self, status: str, targets: Set[str], companies: Optional[Set[str]] = None) -> int:
+        nums = self.off_target_rows(status, targets, companies)
         self._delete_rows(nums)
         if nums:
             self._load()
