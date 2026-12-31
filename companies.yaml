@@ -27,7 +27,7 @@ companies:
     sources: [{greenhouse: spacex}]
     simplify: [SpaceX]
   - name: Blue Origin
-    sources: [{workday: {tenant: blueorigin, wd: wd5, site: BlueOrigin}}]
+    sources: []  # Workday blocks GitHub Actions (Cloudflare 429), so SimplifyJobs only
     simplify: [Blue Origin]
   - name: Rocket Lab
     sources: [{greenhouse: rocketlab}]
@@ -60,10 +60,10 @@ companies:
     sources: []
     simplify: [Iridium Communications, Iridium]
   - name: Sierra Space
-    sources: [{workday: {tenant: sierraspace, wd: wd1, site: Sierra_Space_External_Career_Site}}]
+    sources: []  # Workday blocks GitHub Actions (Cloudflare 429), so SimplifyJobs only
     simplify: [Sierra Space]
   - name: Axiom Space
-    sources: [{workday: {tenant: axiomspace, wd: wd5, site: External_Career_Site}}]
+    sources: []  # Workday blocks GitHub Actions (Cloudflare 429), so SimplifyJobs only
     simplify: [Axiom Space]
   - name: Impulse Space
     sources: [{pinpoint: impulsespace}]
@@ -210,7 +210,7 @@ companies:
     sources: [{ashby: oceanus}]
     simplify: [Oceanus Marine Technologies, Oceanus]
   - name: AeroVironment
-    sources: [{workday: {tenant: avav, wd: wd1, site: avav}}]
+    sources: []  # Workday blocks GitHub Actions (Cloudflare 429), so SimplifyJobs only
     simplify: [AeroVironment]
 
   # ========== Added Nov 2026 ==========
