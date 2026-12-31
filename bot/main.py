@@ -193,6 +193,10 @@ def main(argv=None) -> int:
                     help="With --dry-run: also print every raw posting for companies whose name contains this text")
     ap.add_argument("--check", action="store_true",
                     help="Only check that the bot can open the tracker sheet and print what it sees; change nothing")
+    ap.add_argument("--delete-term", default="",
+                    help='Delete every row whose Term is only this term (e.g. "Spring 2027"), edited or not')
+    ap.add_argument("--keep", default="",
+                    help="With --delete-term: comma-separated companies whose rows to keep")
     ap.add_argument("--reset", action="store_true",
                     help="Before scanning, delete the bot's untouched rows and its memory of seen postings, "
                          "so this run is a fresh first run")
@@ -245,6 +249,11 @@ def main(argv=None) -> int:
         os.environ["GOOGLE_SERVICE_ACCOUNT_JSON"],
         os.environ["SHEET_ID"], cfg["sheet"]["tab"], cfg["sheet"]["seen_tab"],
     )
+    if args.delete_term:
+        gone = tracker.delete_term_rows(args.delete_term, {k for k in args.keep.split(",") if k.strip()})
+        print(f"Deleted {len(gone)} '{args.delete_term}' rows"
+              + (f" (companies: {', '.join(sorted(set(gone)))})" if gone else "")
+              + (f"; kept rows for {args.keep}" if args.keep else "") + ".")
     if args.reset and problems:
         # A board that failed this run would have its postings forgotten and then come back
         # as "new" on the next run, so don't start over until every board answers.

@@ -567,3 +567,16 @@ def test_rows_for_removed_companies_are_off_target():
             ["Tesla", "My own row", "CA", "Not yet Applied", "u4", "Fall 2027", "", "", ""]]                          # your row
     t = make_tracker(rows, [SEEN_HDR])
     assert t.off_target_rows("Not yet Applied", {"Spring 2027", "Fall 2027"}, {"Varda Space"}) == [2]
+
+
+def test_term_only_rows():
+    hdr = ["Company", "Title", "Location", "Application Status", "Link", "Term", "Date Posted", "Date Applied",
+           "Date Found"]
+    rows = [hdr,
+            ["SpaceX", "Spring 2027 Engineering Internship", "TX", "Offer", "u1", "Spring 2027", "", "2026-12-05", "2026-12-04"],
+            ["Varda Space", "Structures (Spring 2027)", "LA", "Waiting Response", "u2", "Spring 2027", "", "2026-12-06", "2026-12-04"],
+            ["Hermeus", "ME Intern - Spring/Fall 2027", "LA", "Not yet Applied", "u3", "Spring 2027, Fall 2027", "", "", "2026-12-04"],
+            ["Muon Space", "Thermal (Fall 2027)", "CA", "Not yet Applied", "u4", "Fall 2027", "", "", "2026-12-04"],
+            ["Mine", "No term filled in", "CA", "Applied", "u5", "", "", "", ""]]
+    t = make_tracker(rows, [SEEN_HDR])
+    assert t.term_only_rows("Spring 2027", {"SpaceX"}) == [3]

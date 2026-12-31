@@ -169,6 +169,28 @@ class Tracker:
             self._load()
         return len(nums)
 
+    def term_only_rows(self, term: str, keep_companies: Set[str]) -> List[int]:
+        """Every row (yours or the bot's, edited or not) whose Term is only `term`,
+        except rows for the companies in keep_companies."""
+        if "Term" not in self.col:
+            return []
+        keep = {c.strip().lower() for c in keep_companies}
+        out = []
+        for n, row in enumerate(self.rows, start=2):
+            cell = lambda name: row[self.col[name]].strip() if len(row) > self.col[name] else ""
+            terms = {t.strip().lower() for t in cell("Term").split(",") if t.strip()}
+            if terms and terms == {term.strip().lower()} and cell("Company").lower() not in keep:
+                out.append(n)
+        return out
+
+    def delete_term_rows(self, term: str, keep_companies: Set[str]) -> List[str]:
+        nums = self.term_only_rows(term, keep_companies)
+        companies = [self.rows[n - 2][self.col["Company"]] for n in nums]
+        self._delete_rows(nums)
+        if nums:
+            self._load()
+        return companies
+
     def reset(self, status: str) -> int:
         """Start over: delete the bot's untouched rows and forget every posting seen so far.
         Rows you edited (status changed or Date Applied filled in) and your own rows stay."""

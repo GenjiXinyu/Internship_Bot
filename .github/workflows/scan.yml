@@ -23,6 +23,14 @@ on:
         description: "Start over: delete the bot's untouched rows and re-add everything (sends a catch-up email unless no_email)"
         type: boolean
         default: false
+      delete_term:
+        description: 'Delete every row whose Term is only this term, edited or not (e.g. "Spring 2027")'
+        type: string
+        default: ""
+      keep:
+        description: "With delete_term: comma-separated companies whose rows to keep"
+        type: string
+        default: ""
       show:
         description: "Dry run only: also list every raw posting for companies whose name contains this text"
         type: string
@@ -63,4 +71,4 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
-        run: python -m bot.main ${{ inputs.no_email && '--no-email' || '' }} ${{ inputs.reset && '--reset' || '' }}
+        run: python -m bot.main ${{ inputs.no_email && '--no-email' || '' }} ${{ inputs.reset && '--reset' || '' }} ${{ inputs.delete_term && format('--delete-term "{0}"', inputs.delete_term) || '' }} ${{ inputs.keep && format('--keep "{0}"', inputs.keep) || '' }}
