@@ -162,9 +162,6 @@ companies:
   - name: Boom Supersonic
     sources: [{rippling: boom-supersonic, optional: true}]
     simplify: [Boom Supersonic]
-  - name: JetZero
-    sources: [{greenhouse: jetzero}]
-    simplify: [JetZero]
   - name: Joby Aviation
     sources: []
     simplify: [Joby Aviation]
@@ -327,9 +324,6 @@ companies:
   - name: Textron Aviation
     sources: []
     simplify: [Textron Aviation, Textron]
-  - name: Cirrus Aircraft
-    sources: [{page: "https://careers-cirrusaircraft.icims.com/jobs/search?ss=1&searchKeyword=intern"}]
-    simplify: [Cirrus Aircraft]
   - name: Gulfstream
     sources: []
     simplify: [Gulfstream, Gulfstream Aerospace]
